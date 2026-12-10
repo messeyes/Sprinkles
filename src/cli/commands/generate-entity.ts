@@ -10,8 +10,17 @@ import {
   askEntityFields
 } from "../prompts/entity-prompts.js";
 
+import {
+  loadEntityConfig
+} from "../../core/config/entity-config.js";
+
+export interface GenerateEntityOptions {
+  config?: string;
+}
+
 export async function generateEntityCommand(
-  name: string
+  name: string,
+  configPath?: string
 ): Promise<void> {
   const project = await detectSpringProject();
 
@@ -19,7 +28,9 @@ export async function generateEntityCommand(
     `\nProject package: ${project.packageName}`
   );
 
-  const definition = await askEntityFields(name);
+  const definition = configPath !== undefined
+    ? await loadEntityConfig(configPath, name)
+    : await askEntityFields(name);
 
   const {
     entityPath,
@@ -36,6 +47,7 @@ export async function generateEntityCommand(
   console.log(
     "\nResources generated successfully!"
   );
+
   console.log(`Entity: ${entityPath}`);
   console.log(`Repository: ${repositoryPath}`);
   console.log(`Request DTO: ${dtoPath}`);

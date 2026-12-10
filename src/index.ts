@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 
-import {
-  Command
-} from "commander";
+import { Command } from "commander";
 
 import {
   runCommand
@@ -20,7 +18,13 @@ import {
   generateEntityCommand
 } from "./cli/commands/generate-entity.js";
 
+import type {
+  GenerateEntityOptions
+} from "./cli/commands/generate-entity.js";
+
 const program = new Command();
+
+program.enablePositionalOptions();
 
 program
   .name("sprinkles")
@@ -59,11 +63,20 @@ const generateCommand = program
 generateCommand
   .command("entity")
   .description(
-    "Generate an entity, repository and DTOs"
+    "Generate an entity, repository, DTOs, service and controller"
   )
   .argument("<name>", "entity name")
-  .action((name: string) =>
-    runCommand(() => generateEntityCommand(name))
+  .option(
+    "-c, --config <path>",
+    "load entity configuration from a JSON file"
+  )
+  .action((
+    name: string,
+    options: GenerateEntityOptions
+  ) =>
+    runCommand(() =>
+      generateEntityCommand(name, options.config)
+    )
   );
 
 await program.parseAsync();
