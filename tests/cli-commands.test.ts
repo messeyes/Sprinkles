@@ -44,6 +44,10 @@ import {
   generateEntityCommand
 } from "../src/cli/commands/generate-entity.js";
 
+import {
+  loadEntityConfig
+} from "../src/core/config/entity-config.js";
+
 vi.mock("../src/cli/prompts/project-prompts.js", () => ({
   askProjectOptions: vi.fn()
 }));
@@ -76,6 +80,10 @@ vi.mock(
 
 vi.mock("../src/cli/prompts/entity-prompts.js", () => ({
   askEntityFields: vi.fn()
+}));
+
+vi.mock("../src/core/config/entity-config.js", () => ({
+  loadEntityConfig: vi.fn()
 }));
 
 describe("runCommand", () => {
@@ -268,6 +276,10 @@ describe("generateEntityCommand", () => {
     vi.mocked(generateEntityResources).mockResolvedValue(
       paths
     );
+
+    vi.mocked(loadEntityConfig).mockResolvedValue(
+      definition
+    );
   });
 
   afterEach(() => {
@@ -283,6 +295,7 @@ describe("generateEntityCommand", () => {
       project,
       definition
     );
+    expect(loadEntityConfig).not.toHaveBeenCalled();
 
     expect(logSpy.mock.calls).toEqual([
       ["\nProject package: com.example.demo"],
@@ -294,5 +307,40 @@ describe("generateEntityCommand", () => {
       ["Service: service/BookService.java"],
       ["Controller: controller/BookController.java"]
     ]);
+
+  });
+
+  it("loads entity configuration without interactive prompts", async () => {
+    await generateEntityCommand("Book", "entity.json");
+
+  expect(detectSpringProject).toHaveBeenCalledWith();
+
+  expect(loadEntityConfig).toHaveBeenCalledWith(
+    "entity.json",
+    "Book"
+  );
+
+    expect(askEntityFields).not.toHaveBeenCalled();
+
+    expect(generateEntityResources).toHaveBeenCalledWith(
+      project,
+      definition
+    );
+  });
+
+  it("does not generate resources when configuration is invalid", async () => {
+    vi.mocked(loadEntityConfig).mockRejectedValue(
+      new Error("Invalid entity configuration.")
+  );
+
+  await expect(
+    generateEntityCommand("Book", "entity.json")
+  ).rejects.toThrow(
+    "Invalid entity configuration."
+  );
+
+    expect(askEntityFields).not.toHaveBeenCalled();
+
+    expect(generateEntityResources).not.toHaveBeenCalled();
   });
 });
