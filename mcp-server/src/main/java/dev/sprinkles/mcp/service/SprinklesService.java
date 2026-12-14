@@ -1,7 +1,20 @@
 package dev.sprinkles.mcp.service;
 
+import dev.sprinkles.mcp.executor.SprinklesExecutor;
+import org.springframework.stereotype.Service;
+
 @Service
 public class SprinklesService {
+
+    private final SprinklesExecutor sprinklesExecutor;
+
+    public SprinklesService(SprinklesExecutor sprinklesExecutor) {
+        this.sprinklesExecutor = sprinklesExecutor;
+    }
+
+    public String getVersion() {
+        return sprinklesExecutor.execute("--version");
+    }
 
     public String getCommands() {
         return """
@@ -21,7 +34,11 @@ public class SprinklesService {
                     Update project metadata using the new project name.
 
                 sprinkles generate entity <entity-name>
-                    Generate CRUD resources for an entity.
+                    Generate CRUD resources interactively.
+
+                sprinkles generate entity <entity-name> --config <path>
+                    Generate CRUD resources using a JSON configuration
+                    without interactive prompts.
 
                 sprinkles --help
                     Display available commands.
@@ -31,4 +48,3 @@ public class SprinklesService {
                 """;
     }
 }
-    

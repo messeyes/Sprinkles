@@ -22,4 +22,12 @@ public class SprinklesTools {
     public String getCommands() {
         return sprinklesService.getCommands();
     }
+
+    @Tool(
+        name = "get_sprinkles_version",
+        description = "Returns the installed version of the Sprinkles CLI."
+    )
+    public String getVersion() {
+        return sprinklesService.getVersion();
+    }
 }

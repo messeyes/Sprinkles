@@ -1,13 +1,12 @@
-package dev.sprinkles.sprinklesmcp;
+package dev.sprinkles.mcp;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(classes = SprinklesMcpApplication.class)
 class McpServerApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void contextLoads() {
+    }
 }
