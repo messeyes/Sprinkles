@@ -1,27 +1,29 @@
 # Sprinkles
 
-Sprinkles is a CLI tool for generating Spring Boot projects directly from the terminal.
+Sprinkles is a CLI tool I built to simplify Spring Boot project creation and generate CRUD resources directly from the terminal.
 
-I started this project to make Spring Boot project setup easier and to learn more about CLI development with TypeScript. Sprinkles uses Spring Initializr to create applications based on the selected configuration and provides commands to generate Java code inside existing projects.
+It uses Spring Initializr to create projects based on the selected configuration and can generate Java code inside existing Spring Boot applications.
+
+I started this project to make my own development workflow easier while learning more about CLI development with TypeScript.
+
+## Demo
+
+Here's Sprinkles in action, from creating a Spring Boot project to generating a CRUD resource for a `Book` entity.
+
+![Sprinkles Demo](docs/assets/demo.gif)
 
 ## Features
 
-- Interactive project configuration through the terminal.
-- Support for Maven and Gradle.
-- Selection of Java and Spring Boot versions.
-- Dependency selection.
-- Custom project metadata and package names.
-- Support for JAR and WAR packaging.
-- Save and reuse project configurations.
-- Generate JPA entities and CRUD resources in existing Spring Boot projects.
-- Automatic detection of Spring Boot projects.
-- Validation of project names and metadata.
-- Protection against overwriting existing files.
-- Rollback when resource generation fails.
+- **Project Generation:** Create Spring Boot projects with Maven or Gradle using Spring Initializr.
+- **Configuration Reuse:** Save project settings and reuse them when creating new applications.
+- **CRUD Generation:** Generate entities, repositories, DTOs, services and controllers.
+- **JSON Configuration:** Define entity fields in a JSON file instead of using interactive prompts.
+- **Safe Generation:** Validate project names and avoid overwriting existing files.
+- **MCP Integration:** An MCP server is currently in development.
 
 ## Installation
 
-Sprinkles can be executed using npx or installed globally with npm.
+Sprinkles is published on npm. You can run it with `npx` or install it globally.
 
 ### Using npx
 
@@ -53,11 +55,17 @@ Run Sprinkles followed by the project name:
 sprinkles my-api
 ```
 
-The CLI will guide you through the configuration, including the build tool, Java version, Spring Boot version, dependencies and project metadata.
+The CLI guides you through the configuration, including:
 
-Sprinkles downloads the project from Spring Initializr and extracts it into a new directory.
+- Build tool (Maven or Gradle)
+- Java version
+- Spring Boot version
+- Dependencies
+- Project metadata
 
-The generated application keeps the standard Spring Initializr structure without adding example controllers or unnecessary packages.
+After configuration, Sprinkles downloads the generated project from Spring Initializr and extracts it into a new directory.
+
+I chose to keep the standard Spring Initializr structure, without adding example controllers or unnecessary packages.
 
 ### Reusing Project Configurations
 
@@ -85,7 +93,7 @@ sprinkles another-api --config sprinkles.json --use-project-name
 
 ## Generating CRUD Resources
 
-Sprinkles can generate a complete CRUD structure inside an existing Spring Boot project.
+Sprinkles can also generate a complete CRUD structure inside an existing Spring Boot project.
 
 Navigate to your project:
 
@@ -152,9 +160,87 @@ Supported field types currently include `String`, `Integer`, `Long`, `Boolean`, 
 
 The generated entity includes JPA annotations, an automatically generated `Long` primary key, a default constructor and column constraints for required fields.
 
-Existing files are not overwritten. If generation fails, Sprinkles attempts to remove the files created during that operation.
+I made sure existing files are not overwritten. If generation fails, Sprinkles tries to remove the files created during that operation.
 
-CRUD generation requires Spring Web, Spring Data JPA and the appropriate database configuration.
+**Requirements:** CRUD generation requires Spring Web, Spring Data JPA and the appropriate database configuration.
+
+### Generating from a JSON File
+
+You can also describe entity fields in a JSON file instead of answering interactive prompts.
+
+For example, create a `book.json` file:
+
+```json
+{
+  "fields": [
+    { "name": "title", "type": "String", "required": true },
+    { "name": "author", "type": "String", "required": true },
+    { "name": "pages", "type": "Integer", "required": false }
+  ]
+}
+```
+
+Then run:
+
+```bash
+sprinkles generate entity Book --config book.json
+```
+
+The entity name comes from the command line. It must start with an uppercase letter, and field names must start with a lowercase letter.
+
+At least one field is required. Names cannot be Java keywords or duplicated, and `id` is reserved because it is generated automatically.
+
+> This option is not part of the `0.2.0` release on npm yet. To use it, [run Sprinkles from source](#development).
+
+## MCP Server (Work in Progress)
+
+I'm also building a [Model Context Protocol](https://modelcontextprotocol.io) server in `mcp-server/`, allowing AI assistants to interact with Sprinkles.
+
+The server uses Java 21, Spring Boot and Spring AI, and communicates over stdio.
+
+### Available Tools
+
+| Tool | Description |
+|---|---|
+| `get_sprinkles_commands` | Lists the Sprinkles commands and explains their usage. |
+| `get_sprinkles_version` | Returns the version of the installed Sprinkles CLI. |
+
+The tools for creating projects and generating CRUD resources are not implemented yet.
+
+### Building
+
+The server requires JDK 21 or later, and the `sprinkles` command must be available in your `PATH`.
+
+```bash
+cd mcp-server
+./mvnw clean package
+```
+
+### Client Configuration
+
+Add the server to your MCP client, replacing the path with the location of your clone. The exact configuration file depends on the client.
+
+```json
+{
+  "mcpServers": {
+    "sprinkles": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "/absolute/path/to/Sprinkles/mcp-server/target/sprinkles-mcp-0.0.1-SNAPSHOT.jar"
+      ]
+    }
+  }
+}
+```
+
+### Roadmap
+
+- [x] MCP server setup over stdio.
+- [x] Command reference and version tools.
+- [x] CLI executor with timeout and error handling.
+- [ ] Tool to create Spring Boot projects.
+- [ ] Tool to generate CRUD resources.
 
 ## Running the Generated Project
 
@@ -211,6 +297,6 @@ npm test
 
 ## Contributing
 
-Contributions, suggestions and bug reports are welcome.
+I am open to contributions, suggestions and bug reports.
 
 If you find a problem or have an idea for improvement, feel free to open an issue or submit a pull request.
